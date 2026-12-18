@@ -118,7 +118,7 @@ with engine.connect() as con:
     con.execute(text('ALTER TABLE `atpatients` ADD PRIMARY KEY (`Patient`);'))
     
 with engine.connect() as con:
-    con.execute(text('ALTER TABLE `waist` ADD PRIMARY KEY (`Patient`);')
+    con.execute(text('ALTER TABLE `waist` ADD PRIMARY KEY (`Patient`);'))
 
 
 # Import only the required features into Python for Processing
