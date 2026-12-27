@@ -23,7 +23,12 @@ BASE_PATH = Path(__file__).parent
 @st.cache_resource
 def load_models():
 
-    impute = joblib.load(BASE_PATH / "atwcusecase")
+
+@st.cache_resource
+def load_models():
+
+    impute = joblib.load(BASE_PATH / "meanimpute")
+
     winsor = joblib.load(BASE_PATH / "winzor")
 
     with open(BASE_PATH / "poly_model.pkl", "rb") as f:
