@@ -1,5 +1,4 @@
 
-import os
 import pickle
 from pathlib import Path
 
@@ -10,25 +9,14 @@ import joblib
 from sqlalchemy import create_engine, URL
 
 
-# --------------------------------
 # File paths
-# --------------------------------
-
 BASE_PATH = Path(__file__).parent
 
-# --------------------------------
+
 # Load saved models
-# --------------------------------
-
 @st.cache_resource
 def load_models():
-
-
-@st.cache_resource
-def load_models():
-
     impute = joblib.load(BASE_PATH / "meanimpute")
-
     winsor = joblib.load(BASE_PATH / "winzor")
 
     with open(BASE_PATH / "poly_model.pkl", "rb") as f:
@@ -37,13 +25,7 @@ def load_models():
     return impute, winsor, poly_model
 
 
-# --------------------------------
 # Database connection
-# --------------------------------
-
-@st.cache_resource
-def get_engine():
-
 @st.cache_resource
 def get_engine():
     connection_url = URL.create(
@@ -58,10 +40,7 @@ def get_engine():
     return create_engine(connection_url)
 
 
-# --------------------------------
 # Prediction function
-# --------------------------------
-
 def predict_AT(data):
 
     impute, winsor, poly_model = load_models()
@@ -72,16 +51,14 @@ def predict_AT(data):
     if numeric_data.empty:
         raise ValueError("Uploaded file has no numeric columns.")
 
-    # Use the same feature columns and order used during training
+    # Match training feature columns
     if hasattr(impute, "feature_names_in_"):
         features = list(impute.feature_names_in_)
 
         missing = set(features) - set(numeric_data.columns)
 
         if missing:
-            raise ValueError(
-                f"Missing required columns: {list(missing)}"
-            )
+            raise ValueError(f"Missing required columns: {list(missing)}")
 
         numeric_data = numeric_data[features]
 
@@ -106,7 +83,6 @@ def predict_AT(data):
         index=data.index
     )
 
-    # Combine original data and prediction
     final = pd.concat([prediction, data], axis=1)
 
     # Store result in MySQL
@@ -123,14 +99,11 @@ def predict_AT(data):
     return final
 
 
-# --------------------------------
 # Streamlit application
-# --------------------------------
-
 def main():
 
     st.title("AT Prediction")
-    st.sidebar.title("Fuel Efficiency Prediction")
+    st.sidebar.title("AT Prediction")
 
     st.markdown(
         """
@@ -170,14 +143,11 @@ def main():
         return
 
     if st.button("Predict"):
-
         try:
             with st.spinner("Generating predictions..."):
-
                 result = predict_AT(data)
 
             st.success("Prediction completed successfully!")
-
             st.subheader("Prediction Results")
             st.dataframe(result)
 
@@ -187,3 +157,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
