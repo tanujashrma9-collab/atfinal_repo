@@ -44,6 +44,8 @@ def load_models():
 @st.cache_resource
 def get_engine():
 
+@st.cache_resource
+def get_engine():
     connection_url = URL.create(
         drivername="mysql+pymysql",
         username=st.secrets["mysql"]["user"],
