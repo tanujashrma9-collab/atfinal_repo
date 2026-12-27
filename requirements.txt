@@ -1,10 +1,12 @@
+
 streamlit
 pandas
 numpy
-scikit-learn
+scikit-learn==1.9.0
 feature-engine
 matplotlib
 seaborn
 sqlalchemy
 pymysql
 joblib
+openpyxl
