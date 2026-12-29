@@ -14,12 +14,22 @@ BASE_PATH = Path(__file__).parent
 
 
 # Load saved models
+
 @st.cache_resource
 def load_models():
-    impute = joblib.load(BASE_PATH / "meanimpute")
-    winsor = joblib.load(BASE_PATH / "winzor")
 
-    with open(BASE_PATH / "poly_model.pkl", "rb") as f:
+    import sklearn
+
+    st.write("Scikit-learn version:", sklearn.__version__)
+
+    impute_path = BASE_PATH / "meanimpute"
+    winsor_path = BASE_PATH / "winzor"
+    model_path = BASE_PATH / "poly_model.pkl"
+
+    impute = joblib.load(impute_path)
+    winsor = joblib.load(winsor_path)
+
+    with open(model_path, "rb") as f:
         poly_model = pickle.load(f)
 
     return impute, winsor, poly_model
