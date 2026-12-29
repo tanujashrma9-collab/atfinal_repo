@@ -3,8 +3,8 @@ streamlit
 pandas
 numpy
 scipy
-scikit-learn
-feature-engine
+scikit-learn==1.9.0
+feature-engine==1.9.4
 matplotlib
 seaborn
 sqlalchemy
