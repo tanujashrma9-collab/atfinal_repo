@@ -14,26 +14,36 @@ BASE_PATH = Path(__file__).parent
 
 
 # Load saved models
+    impute = patch_imputers(joblib.load(impute_path))
+    winsor = patch_imputers(joblib.load(winsor_path))
 
+    with open(model_path, "rb") as f:
+        poly_model = patch_imputers(pickle.load(f))
 @st.cache_resource
 def load_models():
 
-    import sklearn
+   from sklearn.impute import SimpleImputer
 
-    st.write("Scikit-learn version:", sklearn.__version__)
 
-    impute_path = BASE_PATH / "meanimpute"
-    winsor_path = BASE_PATH / "winzor"
-    model_path = BASE_PATH / "poly_model.pkl"
+def patch_imputers(obj, seen=None):
+    """Add the attribute missing from imputers saved by older scikit-learn."""
+    seen = set() if seen is None else seen
+    if id(obj) in seen:
+        return obj
+    seen.add(id(obj))
 
-    impute = joblib.load(impute_path)
-    winsor = joblib.load(winsor_path)
-
-    with open(model_path, "rb") as f:
-        poly_model = pickle.load(f)
-
-    return impute, winsor, poly_model
-
+    if isinstance(obj, SimpleImputer):
+        if not hasattr(obj, "_fill_dtype") and hasattr(obj, "statistics_"):
+            obj._fill_dtype = getattr(obj, "_fit_dtype", obj.statistics_.dtype)
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            patch_imputers(item, seen)
+    elif isinstance(obj, dict):
+        for item in obj.values():
+            patch_imputers(item, seen)
+    elif hasattr(obj, "__dict__"):
+        patch_imputers(vars(obj), seen)
+    return obj
 
 # Database connection
 @st.cache_resource
