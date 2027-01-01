@@ -1,12 +1,13 @@
+
 streamlit
-pandas==2.2.3
 numpy==1.26.4
+pandas==2.2.3
 scipy==1.13.1
 scikit-learn==1.5.2
 feature-engine==1.9.4
+joblib==1.4.2
 matplotlib
 seaborn
 sqlalchemy
 pymysql
-joblib
 openpyxl
